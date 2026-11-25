@@ -1,0 +1,19 @@
+[
+  {"id":"moonchat","name":"MoonChat","url":"https://chat.moonl.cloud/","network":"tcp","port":9501,"description":"团队即时通讯与语音","tags":["chat"],"capabilities":["messaging","voice"]},
+  {"id":"moon-remote","name":"Moon Remote","url":"https://remote.moonl.cloud/","network":"tcp","port":8621,"description":"访问和管理远程桌面连接","tags":["operations"],"capabilities":["remote-desktop"]},
+  {"id":"moon-sso","name":"Moon SSO","url":"https://sso.moonl.cloud/","network":"tcp","port":8601,"description":"Moon 统一登录与账号中心","tags":["identity"],"capabilities":["oidc","authentication"]},
+  {"id":"moon-sso-admin","name":"Moon SSO 管理","url":"https://sso-admin.moonl.cloud/","network":"tcp","port":8602,"description":"Moon SSO 管理员控制台","tags":["identity","operations"],"capabilities":["identity-administration"]},
+  {"id":"penpot","name":"Penpot","url":"https://pen.moonl.cloud/","network":"tcp","port":19610,"description":"界面设计、交互原型和设计协作","tags":["design","prototype"],"capabilities":["design-editing","prototyping"]},
+  {"id":"narrativenode","name":"NarrativeNode","url":"https://node.moonl.cloud/","network":"tcp","port":19640,"description":"编辑游戏叙事节点与分支关系","tags":["narrative","editor"],"capabilities":["branching-narrative"]},
+  {"id":"puzzle-canvas","name":"剧情画板","url":"https://canvas.moonl.cloud/","network":"tcp","port":18847,"description":"在画布上整理谜题与前置依赖","tags":["narrative","canvas"],"capabilities":["dependency-mapping"]},
+  {"id":"yarn-workbench","name":"Yarn 工作台","url":"https://yarn.moonl.cloud/","network":"tcp","port":18849,"description":"编辑和预览 Yarn Spinner 对话脚本","tags":["narrative","editor"],"capabilities":["dialogue-editing","dialogue-preview"]},
+  {"id":"release-hub","name":"Release Hub","url":"https://release.moonl.cloud/","network":"tcp","port":18790,"description":"发布版本与下载安装包","tags":["releases"],"capabilities":["release-downloads"]},
+  {"id":"gamehub","name":"GameHub","url":"https://release.moonl.cloud/gamehub/","network":"tcp","port":443,"description":"联机游戏大厅","tags":["games","multiplayer"],"capabilities":["game-lobby"]},
+  {"id":"xiangqi","name":"象棋","url":"https://release.moonl.cloud/gamehub/xiangqi/","network":"tcp","port":18798,"tags":["games","board-game"],"capabilities":["multiplayer"]},
+  {"id":"chess","name":"国际象棋","url":"https://release.moonl.cloud/gamehub/chess/","network":"tcp","port":18887,"tags":["games","board-game"],"capabilities":["multiplayer"]},
+  {"id":"weiqi","name":"围棋","url":"https://release.moonl.cloud/gamehub/weiqi/","network":"tcp","port":18891,"tags":["games","board-game"],"capabilities":["multiplayer"]},
+  {"id":"fog-island-rescue","name":"Fog Island Rescue","url":"https://release.moonl.cloud/gamehub/fog-island-rescue/","network":"tcp","port":18799,"tags":["games"],"capabilities":["multiplayer"]},
+  {"id":"pokemon-showdown","name":"Pokémon Showdown","url":"https://release.moonl.cloud/gamehub/pokemon-showdown/","network":"tcp","port":18792,"tags":["games"],"capabilities":["multiplayer"]},
+  {"id":"noname","name":"无名杀","url":"https://noname.moonl.cloud/","network":"tcp","port":18794,"tags":["games","card-game"],"capabilities":["multiplayer"]},
+  {"id":"noname-friends","name":"无名杀好友房","url":"https://noname-friends.moonl.cloud/friends/","network":"tcp","port":18797,"tags":["games","card-game"],"capabilities":["private-rooms"]}
+]

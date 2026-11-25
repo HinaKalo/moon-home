@@ -1,0 +1,22 @@
+# CI：每次推送与 PR 运行 Go 检查与安全扫描。
+# moon-home 需要读取宿主机网络命名空间的监听端口，因此以原生 systemd 服务部署（见 deploy/），不进容器平台。
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  ci:
+    uses: HinaKalo/moon-infra/.github/workflows/ci-go.yml@main
+
+  security:
+    uses: HinaKalo/moon-infra/.github/workflows/security.yml@main
+    permissions:
+      contents: read
+      security-events: write
+      actions: read

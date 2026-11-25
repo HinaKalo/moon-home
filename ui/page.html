@@ -1,0 +1,148 @@
+{{define "head"}}
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="htmx-config" content='{"includeIndicatorStyles":false,"allowEval":false,"allowScriptTags":false,"selfRequestsOnly":true}'>
+<link rel="stylesheet" href="/assets/home.css">
+<title>Moon Home</title>
+{{end}}
+{{define "top"}}
+<header class="top">
+  <div class="rail">
+    <a class="brand" href="/"><span class="moon" aria-hidden="true"></span>Moon Home</a>
+    <nav aria-label="控制台导航">
+      <a href="/"{{if eq .Page "home"}} aria-current="page"{{end}}>控制台</a>
+      <a href="/catalog"{{if eq .Page "catalog"}} aria-current="page"{{end}}>服务目录</a>
+      <a href="/integrations"{{if eq .Page "integrations"}} aria-current="page"{{end}}>API 与 MCP</a>
+      <a href="/tokens"{{if eq .Page "tokens"}} aria-current="page"{{end}}>Token 管理</a>
+    </nav>
+    <div class="account">
+      <span>{{if .User}}{{.User}}{{else}}Moon SSO{{end}}</span>
+      <form method="post" action="/auth/logout"><button class="quiet" type="submit">退出</button></form>
+    </div>
+  </div>
+</header>
+{{end}}
+{{define "home"}}
+<!doctype html>
+<html lang="zh-CN">
+<head>{{template "head"}}<script src="/assets/htmx.min.js" defer></script></head>
+<body>
+{{template "top" .}}
+<main>
+  <div class="intro">
+    <div><h1>Moon 控制台</h1><p>集中查看主机资源、服务入口和监听端口。</p></div>
+    {{if .Panel.CanManage}}<a class="button" href="#register">登记入口 <span aria-hidden="true">↘</span></a>{{end}}
+  </div>
+  {{if .Saved}}<p class="flash" role="status">入口登记已保存。</p>{{end}}
+  {{template "overview" .Panel}}
+  <section id="listeners" class="section">
+    <div class="section-head">
+      <div><h2>监听端口</h2><p>同一协议和端口的多个绑定地址合并显示。</p></div>
+      <form class="search" method="get" action="/ports" hx-get="/ports" hx-trigger="submit,input changed delay:250ms from:#port-find" hx-target="#ports-table" hx-swap="outerHTML">
+        <label for="port-find" class="sr-only">筛选端口</label>
+        <input id="port-find" name="q" type="search" placeholder="筛选端口、进程、服务" maxlength="128">
+        <button type="submit" class="quiet">筛选</button>
+      </form>
+    </div>
+    {{template "ports" .Ports}}
+  </section>
+  {{if .Panel.CanManage}}<section id="register" class="section registration">
+    <div><h2>登记服务入口</h2><p>为已发现的端口关联名称和 HTTPS 入口。用相同网址重新登记可更新关联。</p></div>
+    <form method="post" action="/registry" class="form-grid">
+      <label>服务名称<input name="name" required maxlength="72" autocomplete="off"></label>
+      <label>协议<select name="network"><option value="tcp">TCP</option><option value="udp">UDP</option></select></label>
+      <label>监听端口<input name="port" type="number" min="1" max="65535" required></label>
+      <label>入口网址<input name="url" type="url" placeholder="https://service.moonl.cloud/" maxlength="2048" required></label>
+      <button type="submit">保存入口</button>
+    </form>
+  </section>{{end}}
+  <footer>Moon Home <span>moonl.cloud</span></footer>
+</main>
+</body>
+</html>
+{{end}}
+{{define "overview"}}
+<div id="overview" hx-get="/overview" hx-trigger="every 15s" hx-swap="outerHTML">
+  <section class="host" aria-label="主机状态">
+    <div class="host-summary">
+      <span class="eyebrow">MOON / HOST</span>
+      <strong class="host-state">{{if .Stale}}采集异常{{else if .HostTime}}主机在线{{else}}正在采集{{end}}</strong>
+      <span class="timestamp">{{if .HostTime}}{{.HostTime}}{{else}}等待端口扫描{{end}}</span>
+    </div>
+    <dl class="metrics">
+      <div><dt>CPU</dt><dd>{{if .HostTime}}{{.Stats.CPU}}{{else}}—{{end}}</dd></div>
+      <div><dt>内存</dt><dd>{{if .HostTime}}{{.Stats.Memory}}{{else}}—{{end}}</dd></div>
+      <div><dt>根磁盘</dt><dd>{{if .HostTime}}{{.Stats.Disk}}{{else}}—{{end}}</dd></div>
+      <div><dt>在线时长</dt><dd>{{if .HostTime}}{{.Stats.Uptime}}{{else}}—{{end}}</dd></div>
+    </dl>
+  </section>
+  <section id="services" class="section">
+    <div class="section-head">
+      <div><h2>服务入口</h2><p>状态来自对应的主机监听端口。</p></div>
+      <span class="count">{{if and .HostTime (not .Stale)}}{{.Active}} / {{len .Services}} 个入口对应端口在监听{{else}}等待端口状态{{end}}</span>
+    </div>
+    <ul class="services">
+    {{range .Services}}
+      <li class="service">
+        <a href="{{.URL}}" target="_blank" rel="noopener noreferrer">
+          <span><strong>{{.Name}}</strong><small>{{.URL}}</small></span>
+          <span class="service-right"><span class="status {{.Tone}}">{{.Status}}</span><span class="arrow" aria-label="打开链接">↗</span></span>
+        </a>
+        {{if and .Custom $.CanManage}}
+        <form class="remove" method="post" action="/registry">
+          <input type="hidden" name="url" value="{{.URL}}"><input type="hidden" name="action" value="remove">
+          <button type="submit" class="quiet" aria-label="移除 {{.Name}} 的自定义登记">移除登记</button>
+        </form>
+        {{end}}
+      </li>
+    {{end}}
+    </ul>
+  </section>
+</div>
+{{end}}
+{{define "ports"}}
+<div class="port-box" id="ports-table" hx-get="/ports" hx-trigger="every 15s" hx-include="#port-find" hx-swap="outerHTML">
+  <div class="table-scroll">
+    <table>
+      <thead><tr><th scope="col">协议 / 端口</th><th scope="col">绑定地址</th><th scope="col">进程</th><th scope="col">登记入口</th></tr></thead>
+      <tbody>
+      {{range .}}
+        <tr>
+          <th scope="row"><span class="proto">{{.Network}}</span> <strong>{{.Port}}</strong></th>
+          <td class="addresses">{{join .Addresses ", "}}</td>
+          <td>{{if .Processes}}{{join .Processes ", "}}{{else}}<span class="secondary">—</span>{{end}}</td>
+          <td>{{range .Services}}<a class="port-link" href="{{.URL}}" target="_blank" rel="noopener noreferrer">{{.Name}} ↗</a>{{else}}<span class="secondary">未登记</span>{{end}}</td>
+        </tr>
+      {{else}}
+        <tr><td colspan="4" class="empty">没有匹配的监听端口。</td></tr>
+      {{end}}
+      </tbody>
+    </table>
+  </div>
+  <p class="table-note" aria-live="polite">{{len .}} 项。进程名称取决于主机权限，端口扫描每 10 秒更新。</p>
+</div>
+{{end}}
+{{define "login"}}
+<!doctype html><html lang="zh-CN"><head>{{template "head"}}</head>
+<body><main class="message">
+  <a class="brand" href="/"><span class="moon" aria-hidden="true"></span>Moon Home</a>
+  <h1>登录 Moon 控制台</h1>
+  <a class="button" href="/auth/login">通过 Moon SSO 登录</a>
+</main></body></html>
+{{end}}
+{{define "denied"}}
+<!doctype html><html lang="zh-CN"><head>{{template "head"}}</head>
+<body><main class="message">
+  <a class="brand" href="/"><span class="moon" aria-hidden="true"></span>Moon Home</a>
+  <h1>当前 Moon 账号没有权限访问控制台。</h1>
+  <a class="button" href="{{.}}">前往 Moon 账号中心</a>
+</main></body></html>
+{{end}}
+{{define "message"}}
+<!doctype html><html lang="zh-CN"><head>{{template "head"}}</head>
+<body><main class="message">
+  <a class="brand" href="/"><span class="moon" aria-hidden="true"></span>Moon Home</a>
+  <h1>{{.}}</h1>
+  <a class="button" href="/">返回控制台</a>
+</main></body></html>
+{{end}}

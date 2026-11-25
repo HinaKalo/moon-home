@@ -1,0 +1,20 @@
+[Unit]
+Description=Moon Home
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+DynamicUser=yes
+StateDirectory=moon-home
+EnvironmentFile=/etc/moon-home.env
+ExecStart=/opt/moon-home/moon-home
+Restart=on-failure
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

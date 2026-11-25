@@ -1,0 +1,86 @@
+{{define "catalog"}}
+<!doctype html>
+<html lang="zh-CN">
+<head>{{template "head"}}<script src="/assets/htmx.min.js" defer></script></head>
+<body>{{template "top" .}}
+<main>
+  <div class="intro"><div><h1>服务目录</h1><p>按名称、标签或能力查找 Moon 上已登记的服务。</p></div></div>
+  <form class="catalog-search" method="get" action="/catalog" hx-get="/catalog/results" hx-trigger="submit,input changed delay:250ms from:#catalog-find" hx-target="#catalog-results" hx-swap="outerHTML" hx-sync="this:replace">
+    <label for="catalog-find" class="sr-only">搜索服务</label>
+    <input id="catalog-find" name="q" type="search" placeholder="搜索服务名称、标签或能力" maxlength="128" value="{{.Query}}">
+    <button type="submit">搜索</button>
+  </form>
+  {{template "catalog-rows" .Results}}
+  <footer>Moon Home <span>moonl.cloud</span></footer>
+</main>
+</body></html>
+{{end}}
+
+{{define "catalog-rows"}}
+<section id="catalog-results" class="catalog-results" aria-label="服务搜索结果">
+  <p class="table-note" role="status">{{.Results.Total}} 个服务</p>
+  <div class="catalog-grid">
+    {{range .Results.Services}}
+    <article class="catalog-card" data-service-id="{{.ID}}">
+      <div class="catalog-card-title"><h2>{{.Name}}</h2><a href="{{.URL}}" target="_blank" rel="noopener noreferrer" aria-label="打开 {{.Name}}">打开 ↗</a></div>
+      {{if .Description}}<p>{{.Description}}</p>{{end}}
+      <p class="catalog-url">{{.URL}}</p>
+      {{if or .Tags (eq .Source "application")}}<ul class="catalog-tags" aria-label="标签">{{if eq .Source "application"}}<li>应用登记</li>{{end}}{{range .Tags}}<li>{{.}}</li>{{end}}</ul>{{end}}
+      {{if or .Capabilities .DocsURL .APIURL .MCPURL .Version}}
+      <details>
+        <summary>服务详情</summary>
+        {{if .Version}}<p>版本 {{.Version}}</p>{{end}}
+        {{if .Capabilities}}<p>能力 {{join .Capabilities " · "}}</p>{{end}}
+        <div class="metadata-links">
+          {{if .DocsURL}}<a href="{{.DocsURL}}" target="_blank" rel="noopener noreferrer">文档 ↗</a>{{end}}
+          {{if .APIURL}}<a href="{{.APIURL}}" target="_blank" rel="noopener noreferrer">API ↗</a>{{end}}
+          {{if .MCPURL}}<a href="{{.MCPURL}}" target="_blank" rel="noopener noreferrer">MCP ↗</a>{{end}}
+        </div>
+      </details>
+      {{end}}
+    </article>
+    {{else}}<p class="empty">没有匹配的服务。</p>{{end}}
+  </div>
+  {{if or .Prev .Next}}
+  <div class="catalog-pagination">
+    {{if .Prev}}<a class="button quiet" href="{{.Prev}}" hx-get="{{.PrevResults}}" hx-target="#catalog-results" hx-swap="outerHTML">上一页</a>{{end}}
+    {{if .Next}}<a class="button quiet" href="{{.Next}}" hx-get="{{.NextResults}}" hx-target="#catalog-results" hx-swap="outerHTML">下一页</a>{{end}}
+  </div>
+  {{end}}
+</section>
+{{end}}
+{{define "catalog-invalid"}}<section id="catalog-results" class="catalog-results"><p role="alert">搜索参数不正确。</p></section>{{end}}
+
+{{define "integrations"}}
+<!doctype html>
+<html lang="zh-CN"><head>{{template "head"}}</head>
+<body>{{template "top" .}}
+<main>
+ <div class="intro"><div><h1>API 与 MCP 接入</h1><p>应用管理自己的服务资料，Agent 按需查询已登记的服务。</p></div></div>
+ <div class="catalog-grid">
+  <section class="catalog-card integration">
+   <h2>应用自注册</h2>
+   <p>在 Token 管理页创建应用凭证，使用分配的服务 ID 登记名称、链接、简介、文档、标签和能力。</p>
+   <pre><code>PUT {{.Origin}}/api/v1/services/{id}
+Authorization: Bearer &lt;app-token&gt;
+Content-Type: application/json</code></pre>
+   <pre><code>{
+  "name": "My Service",
+  "url": "https://example.moonl.cloud/",
+  "tags": ["design"],
+  "capabilities": ["prototyping"]
+}</code></pre>
+  </section>
+  <section class="catalog-card integration">
+   <h2>Agent 服务发现</h2>
+   <p>在 Token 管理页创建 Agent 只读凭证。先按关键词、标签或能力搜索，再按服务 ID 读取详情。</p>
+   <pre><code>Streamable HTTP
+{{.Origin}}/mcp
+Authorization: Bearer &lt;agent-token&gt;</code></pre>
+   <dl class="tool-list"><dt>list_services</dt><dd>检索服务目录。</dd><dt>get_service</dt><dd>按 ID 读取服务详情。</dd></dl>
+  </section>
+ </div>
+ <div class="section"><a class="button" href="/tokens">打开 Token 管理</a></div>
+ <footer>Moon Home <span>moonl.cloud</span></footer>
+</main></body></html>
+{{end}}

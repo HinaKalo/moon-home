@@ -1,0 +1,6 @@
+/moon-home
+*.exe
+*.test
+coverage.out
+.env
+*.local

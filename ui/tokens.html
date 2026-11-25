@@ -1,0 +1,68 @@
+{{define "tokens"}}
+<!doctype html>
+<html lang="zh-CN">
+<head>{{template "head"}}<script src="/assets/htmx.min.js" defer></script><script src="/assets/tokens.js" defer></script></head>
+<body hx-history="false">{{template "top" .}}
+<main>
+  <div class="intro"><div><h1>Token 管理</h1><p>签发和管理当前 Moon 账号的应用与 Agent 凭证。</p></div><a class="button quiet" href="/integrations">查看接入说明</a></div>
+  {{template "token-manager" .}}
+  <footer>Moon Home <span>moonl.cloud</span></footer>
+</main>
+</body></html>
+{{end}}
+
+{{define "token-manager"}}
+<div id="token-manager" hx-history="false">
+  <section class="registration">
+    <h2>创建 Token</h2>
+    <form class="form-grid token-create" method="post" action="/tokens" hx-post="/tokens" hx-target="#token-manager" hx-swap="outerHTML" hx-disabled-elt="find button">
+      <label>名称<input name="name" placeholder="例如 部署机器人" maxlength="64" autocomplete="off" required></label>
+      <label>类型<select name="scope"><option value="app">应用自注册</option><option value="agent">Agent 只读</option></select></label>
+      <label>有效期<select name="days"><option value="7">7 天</option><option value="30" selected>30 天</option><option value="90">90 天</option></select></label>
+      <button type="submit">创建 Token</button>
+    </form>
+  </section>
+
+  {{if .Error}}<p class="token-error" role="alert">{{.Error}}</p>{{end}}
+  {{if .FreshToken}}
+  <section class="token-secret" aria-label="新 Token">
+    <strong role="status">{{.Notice}}。凭证只显示一次。</strong>
+    {{if .FreshServiceID}}<p>应用服务 ID <code id="fresh-service-id">{{.FreshServiceID}}</code>。登记时用于 <code>/api/v1/services/{id}</code>。</p>
+    {{else}}<p>连接 <code>{{.Origin}}/mcp</code> 时，将 Token 放入 <code>Authorization: Bearer</code> 请求头。</p>{{end}}
+    <div class="token-copy">
+      <label for="fresh-token" class="sr-only">新 Token</label>
+      <input id="fresh-token" value="{{.FreshToken}}" readonly autocomplete="off" spellcheck="false">
+      <button type="button" data-copy-token>复制 Token</button>
+    </div>
+  </section>
+  {{else if .Notice}}<p class="token-notice" role="status">{{.Notice}}。</p>{{end}}
+
+  <section class="section" aria-labelledby="own-tokens">
+    <div class="section-head"><div><h2 id="own-tokens">我的 Token</h2><p>重新签发会立即替换旧 Token，应用服务 ID 沿用原值。</p></div></div>
+    {{if .Rows}}
+    <div class="port-box">
+      <div class="table-scroll token-scroll">
+        <table>
+          <thead><tr><th scope="col">名称</th><th scope="col">权限</th><th scope="col">到期时间</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
+          <tbody>
+          {{range .Rows}}
+          <tr data-token-id="{{.ID}}">
+            <th scope="row">{{.Name}}{{if .ServiceID}}<code class="token-service">{{.ServiceID}}</code>{{end}}</th>
+            <td>{{.ScopeLabel}}</td>
+            <td class="addresses">{{.Expires}}</td>
+            <td><span class="status {{if .Active}}good{{else}}muted{{end}}">{{.Status}}</span></td>
+            <td><div class="token-actions">
+              <form method="post" action="/tokens/{{.ID}}/rotate" hx-post="/tokens/{{.ID}}/rotate" hx-target="#token-manager" hx-swap="outerHTML" hx-disabled-elt="find button"><button class="quiet" type="submit">重新签发</button></form>
+              {{if .Active}}<form method="post" action="/tokens/{{.ID}}/revoke" hx-post="/tokens/{{.ID}}/revoke" hx-target="#token-manager" hx-swap="outerHTML" hx-disabled-elt="find button"><button class="quiet" type="submit">撤销</button></form>{{end}}
+              {{if .CanRemove}}<form method="post" action="/tokens/{{.ID}}/remove" hx-post="/tokens/{{.ID}}/remove" hx-target="#token-manager" hx-swap="outerHTML" hx-disabled-elt="find button"><button class="quiet" type="submit">移除记录</button></form>{{end}}
+            </div></td>
+          </tr>
+          {{end}}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {{else}}<p class="empty">你还没有签发 Token。</p>{{end}}
+  </section>
+</div>
+{{end}}
